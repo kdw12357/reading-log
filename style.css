@@ -171,6 +171,33 @@ img { max-width: 100%; display: block; }
   gap: 10px;
 }
 
+.year-toggle {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.year-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.year-toggle-icon {
+  display: inline-block;
+  font-size: 1rem;
+  transition: transform var(--transition);
+}
+
+.year-section.collapsed .year-toggle-icon { transform: rotate(-90deg); }
+.year-section.collapsed .book-grid { display: none; }
+.year-section.collapsed { margin-bottom: 16px; }
+
 .year-heading .book-count {
   font-size: 0.85rem;
   font-weight: 400;
