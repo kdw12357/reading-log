@@ -372,6 +372,13 @@ let currentSummaryYear = new Date().getFullYear();
 let currentTimelineYear = new Date().getFullYear();
 let currentTimelineMonth = new Date().getMonth() + 1;
 let currentGalleryFilter = 'all';
+// 연도 섹션 접기/펴기 상태 (사용자가 직접 토글한 연도만 기록, 나머지는 기본값)
+const yearExpandedState = {};
+
+function isYearExpanded(year) {
+  if (year in yearExpandedState) return yearExpandedState[year];
+  return year === String(new Date().getFullYear());
+}
 
 /* ===== Router ===== */
 function route() {
@@ -500,12 +507,16 @@ function renderGallery() {
   container.innerHTML = sortedYears.map(year => {
     const yearBooks = groups[year];
     const cards = yearBooks.map(book => bookCard(book)).join('');
-    const yearLabel = year === '날짜 미입력' ? '날짜 미입력' : `${year}년`;
+    const yearLabel = year === '날짜 미입력' ? '읽을 책 목록' : `${year}년`;
+    const expanded = isYearExpanded(year);
     return `
-      <div class="year-section">
+      <div class="year-section${expanded ? '' : ' collapsed'}" data-year="${escapeHtml(year)}">
         <h2 class="year-heading">
-          ${escapeHtml(yearLabel)}
-          <span class="book-count">${yearBooks.length}권</span>
+          <button type="button" class="year-toggle" aria-expanded="${expanded}">
+            <span class="year-toggle-icon" aria-hidden="true">▾</span>
+            ${escapeHtml(yearLabel)}
+            <span class="book-count">${yearBooks.length}권</span>
+          </button>
         </h2>
         <div class="book-grid">${cards}</div>
       </div>
@@ -1360,6 +1371,14 @@ function bindEvents() {
 
   // 갤러리 카드 클릭
   document.getElementById('gallery-container').addEventListener('click', (e) => {
+    const toggle = e.target.closest('.year-toggle');
+    if (toggle) {
+      const section = toggle.closest('.year-section');
+      const expanded = section.classList.toggle('collapsed') === false;
+      yearExpandedState[section.dataset.year] = expanded;
+      toggle.setAttribute('aria-expanded', String(expanded));
+      return;
+    }
     const card = e.target.closest('.book-card');
     if (card) openBookDetailModal(card.dataset.id);
   });
@@ -1439,6 +1458,7 @@ function bindEvents() {
         saveBooksAndSync(books);
         showToast('수정했습니다.');
         closeFormModal();
+        route(); // 현재 화면(갤러리/결산/상세)을 다시 그려 수정사항 즉시 반영
         openBookDetailModal(editId);
       }
     } else {
@@ -1466,12 +1486,9 @@ function bindEvents() {
     radio.addEventListener('change', () => updateFormFieldVisibility(radio.value));
   });
 
-  // 모달 닫기 (✕ 버튼, 취소 버튼, 배경 클릭)
+  // 모달 닫기 (✕ 버튼, 취소 버튼) — 배경 클릭으로는 닫히지 않음
   document.getElementById('btn-modal-close').addEventListener('click', closeFormModal);
   document.getElementById('btn-cancel').addEventListener('click', closeFormModal);
-  document.getElementById('modal-form').addEventListener('click', (e) => {
-    if (e.target === e.currentTarget) closeFormModal();
-  });
 
   // 햄버거 메뉴 드롭다운
   const moreMenu = document.getElementById('btn-more-menu');
